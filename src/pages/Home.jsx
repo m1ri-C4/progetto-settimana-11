@@ -1,23 +1,42 @@
 import MusicGallery from "../components/music/MusicGallery";
+import { useDispatch, useSelector } from "react-redux";
+import { useEffect } from "react";
+import { fetchHomeMusic } from "../data/api";
+import { Spinner, Alert } from "react-bootstrap";
 
 function Home() {
 
-    // TODO: recuperare i preferiti da Redux
+    const dispatch = useDispatch();
+    const { results, isLoading, fetchError } = useSelector(state => state.music);
 
-    // TODO: recuperare la cronologia da Redux
+    useEffect(() => {
+        dispatch(fetchHomeMusic());
+    }, [dispatch]);
+
+    // TODO: opzionale recuperare la cronologia da Redux
+
+    if (isLoading) {
+        return <Spinner animation="border" />;
+    }
+
+    if (fetchError) {
+        return <Alert variant="danger">{fetchError}</Alert>;
+    }
 
     return (
         <section className="home">
+
+            <h1>Home</h1>
 
             {/* TODO: galleria dei preferiti */}
 
             {/* TODO: galleria dei riprodotti di recente */}
 
-            <MusicGallery title="Suggerimenti pop" search="pop" />
+            <MusicGallery title="Pop" tracks={results.pop} />
 
-            <MusicGallery title="Suggerimenti rock" search="rock" />
+            <MusicGallery title="Rock" tracks={results.rock} />
 
-            <MusicGallery title="Suggerimenti hits" search="hits pop" />
+            <MusicGallery title="Hits" tracks={results.hits} />
 
         </section>
     );

@@ -1,41 +1,60 @@
 import { FaPlay, FaHeart } from "react-icons/fa";
+import { useDispatch, useSelector } from "react-redux";
+import { playQueue } from "../../redux/slices/playerSlice";
+import { useNavigate } from "react-router";
+import { addToFavorite, removeFromFavorite } from "../../redux/slices/favoritesSlice";
 
 function TrackCard({ track, tracks, index }) {
 
-    // TODO: inizializzare useDispatch
+    const dispatch = useDispatch();
 
-    // TODO: recuperare i preferiti con useSelector
+    const navigate = useNavigate();
 
-    // TODO: verificare se il brano è già nei preferiti
+    const favorites = useSelector(state => state.favorites.content);
 
-    // TODO: creare handlePlay per riprodurre il brano
+    const isFavorite = favorites.some(music => music.trackId === track.trackId);
 
-    // TODO: creare handleFavorite per aggiungere
-    // oppure rimuovere il brano dai preferiti
+    const handlePlay = () => { dispatch(playQueue(tracks, index)); };
 
-    // TODO: gestire la navigazione verso album e artista
+    const handleFavorite = () => {
+        if (isFavorite) {
+            dispatch(removeFromFavorite(track.trackId));
+        } else {
+            dispatch(addToFavorite(track));
+        }
+    };
+
+    const handleAlbum = () => {
+        navigate(`/album/${track.collectionId}`);
+    };
+
+    const handleArtist = () => {
+        navigate(`/artist/${track.artistId}`);
+    };
 
     return (
         <div className="card">
 
-            <div className="card-image-wrap">
-                {/* TODO: copertina del brano */}
+            <div className="card-image-wrap" onClick={handleAlbum}>
+                <img src={track.artworkUrl100} alt={track.trackName} />
             </div>
 
-            <button className="card-play">
+            <button className="card-play" onClick={handlePlay}>
                 <FaPlay />
             </button>
 
-            <button className="card-fav">
+            <button
+                className={`card-fav ${isFavorite ? "is-fav" : ""}`}
+                onClick={handleFavorite}>
                 <FaHeart />
             </button>
 
             <p className="card-title text-truncate">
-                {/* TODO: titolo del brano */}
+                {track.trackName}
             </p>
 
-            <p className="card-sub text-truncate">
-                {/* TODO: nome dell'artista */}
+            <p className="card-sub text-truncate" onClick={handleArtist}>
+                {track.artistName}
             </p>
 
         </div>

@@ -1,26 +1,84 @@
 import PlayerControls from "./PlayerControls";
 import ProgressBar from "./ProgressBar";
 import VolumeControl from "./VolumeControl";
+import { useState, useEffect, useRef } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { nextTrack, setIsPlaying } from "../../redux/slices/playerSlice";
 
 function MusicPlayer() {
 
-    // TODO: recuperare currentTrack con useSelector
+    const dispatch = useDispatch();
 
-    // TODO: recuperare isPlaying e volume da Redux
+    const { currentTrack, isPlaying, volume, isMuted, repeatMode } = useSelector(state => state.player);
 
-    // TODO: creare un riferimento all'audio con useRef
+    const audioRef = useRef(null);
 
-    // TODO: creare uno stato per currentTime e duration
+    const [currentTime, setCurrentTime] = useState(0);
+    const [duration, setDuration] = useState(0);
 
-    // TODO: utilizzare useEffect quando cambia il brano
+    useEffect(() => {
+        if (!audioRef.current) return;
 
-    // TODO: sincronizzare play e pausa con l'elemento audio
+        audioRef.current.src = currentTrack?.previewUrl || "";
 
-    // TODO: sincronizzare il volume
+        setCurrentTime(0);
+        setDuration(0);
 
-    // TODO: aggiornare la progress bar durante la riproduzione
+    }, [currentTrack]);
 
-    // TODO: gestire la fine del brano
+    useEffect(() => {
+        if (!audioRef.current || !currentTrack?.previewUrl) return;
+
+        if (isPlaying) {
+            audioRef.current.play().catch((error) => {
+                console.error("Errore durante la riproduzione:", error);
+                dispatch(setIsPlaying(false));
+            });
+        } else {
+            audioRef.current.pause();
+        }
+    }, [isPlaying, currentTrack]);
+
+    useEffect(() => {
+        if (!audioRef.current) return;
+
+        audioRef.current.volume = volume;
+        audioRef.current.muted = isMuted;
+
+    }, [volume, isMuted]);
+
+
+    const handleTimeUpdate = () => {
+        if (!audioRef.current) return;
+        setCurrentTime(audioRef.current.currentTime);
+    };
+
+    const handleLoadedMetadata = () => {
+        if (!audioRef.current) return;
+        setDuration(audioRef.current.duration);
+    };
+
+    const handleEnded = () => {
+        if (!audioRef.current) return;
+
+        if (repeatMode === "one") {
+            audioRef.current.currentTime = 0;
+
+            audioRef.current.play().catch((error) => {
+                console.error("Errore durante la riproduzione:", error);
+                dispatch(setIsPlaying(false));
+            });
+        } else {
+            dispatch(nextTrack());
+        }
+    };
+
+    const handleSeek = (time) => {
+        if (!audioRef.current || !duration) return;
+
+        audioRef.current.currentTime = time;
+        setCurrentTime(time);
+    };
 
     // TODO: aggiungere il brano alla cronologia
 
@@ -30,16 +88,16 @@ function MusicPlayer() {
             <div className="player-track">
 
                 <div className="player-cover">
-                    {/* TODO: copertina del brano corrente */}
+                    <img src={currentTrack?.artworkUrl100} alt={currentTrack?.trackName} />
                 </div>
 
                 <div className="player-meta">
                     <p className="player-title">
-                        Seleziona un brano
+                        {currentTrack?.trackName}
                     </p>
 
                     <p className="player-artist">
-                        —
+                        {currentTrack?.artistName}
                     </p>
                 </div>
 
@@ -48,7 +106,11 @@ function MusicPlayer() {
             <div className="player-center">
                 <PlayerControls />
 
-                <ProgressBar />
+                <ProgressBar
+                    currentTime={currentTime}
+                    duration={duration}
+                    onSeek={handleSeek}
+                />
             </div>
 
             <div className="player-right">
@@ -56,10 +118,10 @@ function MusicPlayer() {
             </div>
 
             <audio
-                // TODO: collegare ref
-                // TODO: gestire onTimeUpdate
-                // TODO: gestire onLoadedMetadata
-                // TODO: gestire onEnded
+                ref={audioRef}
+                onTimeUpdate={handleTimeUpdate}
+                onLoadedMetadata={handleLoadedMetadata}
+                onEnded={handleEnded}
             />
 
         </footer>

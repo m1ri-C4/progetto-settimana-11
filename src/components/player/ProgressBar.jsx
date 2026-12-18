@@ -1,30 +1,41 @@
 function ProgressBar({ currentTime, duration, onSeek }) {
 
-    // TODO: calcolare la percentuale di avanzamento
+    const formatTime = (time) => {
+        if (!Number.isFinite(time)) return "0:00";
 
-    // TODO: formattare il tempo corrente
+        const minutes = Math.floor(time / 60);
+        const seconds = Math.floor(time % 60);
 
-    // TODO: formattare la durata totale
+        return `${minutes}:${String(seconds).padStart(2, "0")}`;
+    };
 
-    // TODO: gestire il click sulla progress bar
+    const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 
-    // TODO: richiamare onSeek per modificare
-    // la posizione di riproduzione dell'audio
+    const handleClick = (e) => {
+        if (!duration) return;
+
+        const rect = e.currentTarget.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const percent = clickX / rect.width;
+        const newTime = percent * duration;
+        onSeek(newTime);
+    };
 
     return (
         <div className="player-progress">
 
-            <span>0:00</span>
+            <span>{formatTime(currentTime)}</span>
 
-            <div className="progress-bar">
+            <div className="progress-bar" onClick={handleClick}>
 
-                <div className="progress-fill">
-                    {/* TODO: larghezza dinamica in percentuale */}
+                <div
+                    className="progress-fill"
+                    style={{ width: `${progress}%` }}>
                 </div>
 
             </div>
 
-            <span>0:00</span>
+            <span>{formatTime(duration)}</span>
 
         </div>
     );

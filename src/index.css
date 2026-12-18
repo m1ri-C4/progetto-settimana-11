@@ -127,7 +127,7 @@ a:hover {
 }
 
 /* transizione avvio pagina */
-.main > section {
+.main>section {
   animation: fade-in var(--t-slow) var(--ease) both;
 }
 
@@ -364,6 +364,9 @@ a:hover {
 }
 
 .card-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   transition: transform 0.5s var(--ease);
 }
 
@@ -906,6 +909,7 @@ a:hover {
 /*accessibilità*/
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

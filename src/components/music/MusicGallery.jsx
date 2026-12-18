@@ -1,30 +1,23 @@
-function MusicGallery({ title, search }) {
+import TrackCard from "./TrackCard";
 
-    // TODO: creare uno stato tracks
-
-    // TODO: creare isLoading e fetchError
-
-    // TODO: effettuare la fetch con useEffect
-
-    // TODO: utilizzare search come termine di ricerca
-
-    // TODO: ripetere la fetch quando search cambia
+function MusicGallery({ title, tracks = [] }) {
 
     return (
         <section className="row">
 
             <h2>{title}</h2>
 
-            {/* TODO: Spinner */}
-
-            {/* TODO: Alert */}
-
             <div className="grid">
-                {/* TODO: map di tracks */}
 
-                {/* TODO: passare ogni brano a TrackCard */}
+                {tracks.map((track, index) => (
+                    <TrackCard
+                        key={track.trackId}
+                        track={track}
+                        tracks={tracks}
+                        index={index}
+                    />
+                ))}
 
-                {/* TODO: passare anche la coda e l'indice */}
             </div>
 
         </section>
