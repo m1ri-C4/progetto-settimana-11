@@ -7,36 +7,49 @@ import { Spinner, Alert } from "react-bootstrap";
 function Home() {
 
     const dispatch = useDispatch();
-    const { results, isLoading, fetchError } = useSelector(state => state.music);
+
+    const { results, isLoading, fetchError } = useSelector((state) => state.music);
+
+    const favorites = useSelector((state) => state.favorites.content);
+
+    const history = useSelector((state) => state.history.content);
 
     useEffect(() => {
         dispatch(fetchHomeMusic());
     }, [dispatch]);
-
-    // TODO: opzionale recuperare la cronologia da Redux
-
-    if (isLoading) {
-        return <Spinner animation="border" />;
-    }
-
-    if (fetchError) {
-        return <Alert variant="danger">{fetchError}</Alert>;
-    }
 
     return (
         <section className="home">
 
             <h1>Home</h1>
 
-            {/* TODO: galleria dei preferiti */}
+            {history.length > 0 && (
+                <MusicGallery
+                    title="Riprodotti di recente"
+                    tracks={history}
+                />
+            )}
 
-            {/* TODO: galleria dei riprodotti di recente */}
+            {favorites.length > 0 && (
+                <MusicGallery
+                    title="I tuoi preferiti"
+                    tracks={favorites}
+                />
+            )}
 
-            <MusicGallery title="Pop" tracks={results.pop} />
+            {isLoading ? (
+                <Spinner animation="border" />
+            ) : fetchError ? (
+                <Alert variant="danger">{fetchError}</Alert>
+            ) : (
+                <>
+                    <MusicGallery title="Pop" tracks={results.pop} />
 
-            <MusicGallery title="Rock" tracks={results.rock} />
+                    <MusicGallery title="Rock" tracks={results.rock} />
 
-            <MusicGallery title="Hits" tracks={results.hits} />
+                    <MusicGallery title="Hits" tracks={results.hits} />
+                </>
+            )}
 
         </section>
     );

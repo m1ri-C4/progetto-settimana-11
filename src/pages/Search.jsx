@@ -26,6 +26,11 @@ function Search() {
         return () => promise.abort();
     }, [query, dispatch]);
 
+    const noResults =
+        tracks.length === 0 &&
+        albums.length === 0 &&
+        artists.length === 0;
+
     return (
         <section className="search">
             <h1>Risultati per "{query}"</h1>
@@ -33,6 +38,16 @@ function Search() {
             {isSearchLoading && <Spinner animation="border" role="status" />}
 
             {searchError && <Alert variant="danger">{searchError}</Alert>}
+
+            {query && !isSearchLoading && !searchError && noResults && (
+                <div className="text-center py-5">
+                    <h3>Nessun risultato trovato per "{query}"</h3>
+
+                    <p className="text-secondary">
+                        Prova a cercare un altro brano, album o artista.
+                    </p>
+                </div>
+            )}
 
             <section className="row">
                 <h2>Brani</h2>

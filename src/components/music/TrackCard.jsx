@@ -16,7 +16,9 @@ function TrackCard({ track, tracks, index }) {
 
     const handlePlay = () => { dispatch(playQueue(tracks, index)); };
 
-    const handleFavorite = () => {
+    const handleFavorite = (e) => {
+        e.stopPropagation();
+
         if (isFavorite) {
             dispatch(removeFromFavorite(track.trackId));
         } else {
@@ -24,22 +26,30 @@ function TrackCard({ track, tracks, index }) {
         }
     };
 
-    const handleAlbum = () => {
+    const handleAlbum = (e) => {
+        e.stopPropagation();
         navigate(`/album/${track.collectionId}`);
     };
 
-    const handleArtist = () => {
+    const handleArtist = (e) => {
+        e.stopPropagation();
         navigate(`/artist/${track.artistId}`);
     };
 
     return (
-        <div className="card">
+        <div className="card" onClick={handlePlay}>
 
             <div className="card-image-wrap" onClick={handleAlbum}>
                 <img src={track.artworkUrl100} alt={track.trackName} />
             </div>
 
-            <button className="card-play" onClick={handlePlay}>
+            <button
+                className="card-play"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    handlePlay();
+                }}
+            >
                 <FaPlay />
             </button>
 

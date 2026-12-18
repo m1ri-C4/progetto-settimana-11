@@ -8,7 +8,6 @@ export const LOOKUP_API = `${API_BASE}/lookup`;
 export const fetchMusic = createAsyncThunk(
     "music/fetchMusic",
     async ({ url }, { signal }) => {
-
         const response = await fetch(url, { signal });
 
         if (!response.ok) {
@@ -36,25 +35,30 @@ export const searchArtist = (term, limit = 8) => {
     return `${SEARCH_API}?term=${encodeURIComponent(term)}&entity=musicArtist&limit=${limit}`;
 };
 
-// recupera un album e i suoi brani tramite ID
+// recupera album e brani
 export const getAlbum = (albumId) => {
-    return `${LOOKUP_API}?id=${albumId}&entity=song`;
+    return `${LOOKUP_API}?id=${albumId}&entity=song&limit=200`;
 };
 
-// recupera la copertina del primo brano dell'artista
+// recupera artista e brani
+export const getArtist = (artistId) => {
+    return `${LOOKUP_API}?id=${artistId}&entity=song&limit=20`;
+};
+
+// recupera la copertina dell'artista
 export const getArtistCover = (artistId) => {
     return `${LOOKUP_API}?id=${artistId}&entity=song&limit=1`;
 };
 
-// recupera i brani per le gallerie della Home
+// HOME
 export const fetchHomeMusic = createAsyncThunk(
     "music/fetchHomeMusic",
-    async () => {
+    async (_, { signal }) => {
 
         const [popRes, rockRes, hitsRes] = await Promise.all([
-            fetch(searchTracks("pop")),
-            fetch(searchTracks("rock")),
-            fetch(searchTracks("hits pop")),
+            fetch(searchTracks("pop"), { signal }),
+            fetch(searchTracks("rock"), { signal }),
+            fetch(searchTracks("hits pop"), { signal }),
         ]);
 
         if (!popRes.ok || !rockRes.ok || !hitsRes.ok) {
@@ -75,7 +79,7 @@ export const fetchHomeMusic = createAsyncThunk(
     }
 );
 
-// recupera brani, album e artisti durante la ricerca
+// SEARCH
 export const fetchSearchMusic = createAsyncThunk(
     "music/fetchSearchMusic",
     async (term, { signal }) => {
@@ -102,6 +106,72 @@ export const fetchSearchMusic = createAsyncThunk(
             tracks: tracksData.results,
             albums: albumsData.results,
             artists: artistsData.results,
+        };
+    }
+);
+
+// ALBUM
+export const fetchAlbumDetails = createAsyncThunk(
+    "music/fetchAlbumDetails",
+    async (albumId, { signal }) => {
+
+        const response = await fetch(getAlbum(albumId), { signal });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // Separiamo le informazioni dell'album dai brani
+        const album = data.results.find(
+            (item) => item.wrapperType === "collection"
+        );
+
+        const tracks = data.results.filter(
+            (item) => item.wrapperType === "track"
+        );
+
+        if (!album) {
+            throw new Error("Album non trovato");
+        }
+
+        return {
+            album,
+            tracks,
+        };
+    }
+);
+
+// ARTIST
+export const fetchArtistDetails = createAsyncThunk(
+    "music/fetchArtistDetails",
+    async (artistId, { signal }) => {
+
+        const response = await fetch(getArtist(artistId), { signal });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // Separiamo le informazioni dell'artista dai brani
+        const artist = data.results.find(
+            (item) => item.wrapperType === "artist"
+        );
+
+        const tracks = data.results.filter(
+            (item) => item.wrapperType === "track"
+        );
+
+        if (!artist) {
+            throw new Error("Artista non trovato");
+        }
+
+        return {
+            artist,
+            tracks,
         };
     }
 );

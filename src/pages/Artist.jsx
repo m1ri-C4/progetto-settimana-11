@@ -1,54 +1,98 @@
+import { useEffect } from "react";
+import { useParams } from "react-router";
+import { useDispatch, useSelector } from "react-redux";
+import { Spinner, Alert } from "react-bootstrap";
+import { FaPlay, FaUser } from "react-icons/fa";
+import { fetchArtistDetails } from "../data/api";
+import { playQueue } from "../redux/slices/playerSlice";
 import TrackList from "../components/music/TrackList";
 
 function Artist() {
 
-    // TODO: recuperare artistId con useParams
+    const { artistId } = useParams();
+    const dispatch = useDispatch();
 
-    // TODO: creare uno stato per i dettagli dell'artista
+    const { artistDetails, isArtistLoading, artistError } =
+        useSelector((state) => state.music);
 
-    // TODO: creare uno stato per i brani dell'artista
+    const { artist, tracks } = artistDetails;
 
-    // TODO: creare isLoading e fetchError
+    useEffect(() => {
+        const promise = dispatch(fetchArtistDetails(artistId));
 
-    // TODO: effettuare la fetch con useEffect
+        return () => promise.abort();
+    }, [artistId, dispatch]);
 
-    // TODO: utilizzare l'endpoint lookup di iTunes
+    // Copertina del primo brano disponibile
+    const artistImage = tracks[0]?.artworkUrl100;
 
-    // TODO: riprodurre i brani dell'artista con Redux
+    // Riproduzione dei brani dell'artista
+    const handlePlay = () => {
+        if (tracks.length > 0) {
+            dispatch(playQueue(tracks, 0));
+        }
+    };
+
+    if (isArtistLoading) {
+        return <Spinner animation="border" />;
+    }
+
+    if (artistError) {
+        return <Alert variant="danger">{artistError}</Alert>;
+    }
+
+    if (!artist || String(artist.artistId) !== artistId) {
+        return null;
+    }
 
     return (
         <section className="artist-page">
 
             <div className="artist-hero">
 
-                <div className="album-cover round">
-                    {/* TODO: immagine dell'artista */}
+                <div className="album-cover round d-flex justify-content-center align-items-center overflow-hidden">
+
+                    {artistImage ? (
+                        <img
+                            src={artistImage}
+                            alt={artist.artistName}
+                            className="w-100 h-100 object-fit-cover"
+                        />
+                    ) : (
+                        <FaUser size={80} className="text-secondary" />
+                    )}
+
                 </div>
 
                 <div className="hero-meta">
+
                     <p className="hero-kicker">ARTISTA</p>
 
                     <h1 className="hero-title">
-                        {/* TODO: nome dell'artista */}
+                        {artist.artistName}
                     </h1>
 
                     <p className="hero-sub">
-                        {/* TODO: genere musicale */}
+                        {artist.primaryGenreName || "Artista"}
                     </p>
+
                 </div>
 
             </div>
 
             <div className="hero-actions">
-                <button className="btn-play-big">
-                    ▶
+                <button
+                    className="btn-play-big"
+                    onClick={handlePlay}
+                    aria-label="Riproduci artista"
+                >
+                    <FaPlay />
                 </button>
             </div>
 
-            <h2>Popolari</h2>
+            <h2 className="mb-3">Popolari</h2>
 
-            {/* TODO: passare i brani come props */}
-            <TrackList tracks={[]} />
+            <TrackList tracks={tracks} />
 
         </section>
     );

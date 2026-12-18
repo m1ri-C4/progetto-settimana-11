@@ -4,6 +4,7 @@ import VolumeControl from "./VolumeControl";
 import { useState, useEffect, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { nextTrack, setIsPlaying } from "../../redux/slices/playerSlice";
+import { addToHistory } from "../../redux/slices/historySlice";
 
 function MusicPlayer() {
 
@@ -80,7 +81,23 @@ function MusicPlayer() {
         setCurrentTime(time);
     };
 
-    // TODO: aggiungere il brano alla cronologia
+    useEffect(() => {
+        if (!audioRef.current || !currentTrack?.previewUrl) return;
+
+        if (isPlaying) {
+            audioRef.current.play()
+                .then(() => {
+                    dispatch(addToHistory(currentTrack));
+                })
+                .catch((error) => {
+                    console.error(error);
+                    dispatch(setIsPlaying(false));
+                });
+        } else {
+            audioRef.current.pause();
+        }
+
+    }, [isPlaying, currentTrack, dispatch]);
 
     return (
         <footer className="player">

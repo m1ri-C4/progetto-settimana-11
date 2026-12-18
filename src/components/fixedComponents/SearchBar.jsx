@@ -1,6 +1,6 @@
 import { Form } from "react-bootstrap";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useLocation } from "react-router";
 
 function SearchBar() {
 
@@ -15,6 +15,14 @@ function SearchBar() {
 
         navigate(`/search?q=${query.trim()}`);
     };
+
+    const location = useLocation();
+
+    useEffect(() => {
+        if (location.pathname !== "/search") {
+            setQuery("");
+        }
+    }, [location.pathname]);
 
     useEffect(() => {
         if (!query.trim()) return;
