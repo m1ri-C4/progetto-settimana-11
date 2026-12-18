@@ -36,8 +36,8 @@
   --bs-body-font-size: 14px;
   --bs-body-line-height: normal;
   --bs-body-font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, sans-serif;
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
   --bs-secondary-color: var(--text-secondary);
   --bs-border-color: var(--border);
   --bs-border-radius: var(--radius-sm);
@@ -70,7 +70,6 @@ a:hover {
   grid-template-areas:
     "sidebar main"
     "player  player";
-  height: 100vh;
 }
 
 .sidebar {
@@ -78,6 +77,7 @@ a:hover {
   background: var(--bg-sidebar);
   padding: 24px 16px;
   overflow-y: auto;
+  animation: fade-in var(--t-slow) var(--ease) both;
 }
 
 .main {
@@ -85,6 +85,8 @@ a:hover {
   background: linear-gradient(180deg, #1f1f1f 0%, var(--bg-base) 280px);
   overflow-y: auto;
   position: relative;
+  min-width: 0;
+  min-height: 0;
 }
 
 .player {
@@ -127,11 +129,8 @@ a:hover {
 }
 
 /* transizione avvio pagina */
-.main>section {
-  animation: fade-in var(--t-slow) var(--ease) both;
-}
 
-.sidebar {
+.main > section {
   animation: fade-in var(--t-slow) var(--ease) both;
 }
 
@@ -156,23 +155,16 @@ a:hover {
 .sidebar-nav a {
   gap: 14px;
   padding: 8px 12px;
-  border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  transition:
-    color var(--t-base),
-    background var(--t-base),
-    transform var(--t-base) var(--ease);
-}
-
-.sidebar-nav a:hover {
-  color: var(--text-primary);
-  background: var(--bg-elev-hover);
-  transform: translateX(3px);
+  transition: color var(--t-base);
 }
 
 .sidebar-nav a.active {
   color: var(--text-primary);
-  background: var(--bg-elev);
+}
+
+.sidebar-nav a:hover {
+  color: var(--success);
 }
 
 .sidebar-nav a .ico {
@@ -190,7 +182,8 @@ a:hover {
   margin: 0;
 }
 
-/* lista sidebar dei preferiti*/
+/* lista sidebar dei preferiti */
+
 .sidebar-list {
   gap: 2px;
   padding: 0 4px;
@@ -231,7 +224,7 @@ a:hover {
   z-index: 5;
   background: rgba(18, 18, 18, 0.7);
   backdrop-filter: blur(20px);
-  padding: 14px 0 14px 0;
+  padding: 14px 0;
 }
 
 .nav-btn {
@@ -333,13 +326,13 @@ a:hover {
     background var(--t-base),
     transform var(--t-base) var(--ease),
     box-shadow var(--t-base);
-  /* modificato: "backwards" al posto di "both", altrimenti il transform finale dell'animazione blocca lo scale in hover */
+
+  /* backwards al posto di both per non bloccare lo scale in hover */
   animation: fade-in var(--t-slow) var(--ease) backwards;
 }
 
 .card:hover {
   background: var(--bg-elev-hover);
-
   transform: scale(1.03);
   box-shadow: var(--shadow);
   z-index: 2;
@@ -449,14 +442,7 @@ a:hover {
   transform: scale(1.15);
 }
 
-.card-fav.is-fav,
-.track-row .is-fav,
-.sidebar-list .is-fav {
-  color: var(--danger);
-  animation: heart-animation 0.35s var(--ease);
-}
-
-/*album hero ----> DA VEDERE COME VA A SCHERMO*/
+/* album e artist hero */
 
 .album-hero,
 .artist-hero {
@@ -478,7 +464,7 @@ a:hover {
 
 .album-cover.round {
   border-radius: 50%;
-  /* per fare lacover tonda nella pagina artista */
+  /* per fare la cover tonda nella pagina artista */
 }
 
 .album-cover img {
@@ -518,16 +504,9 @@ a:hover {
 
 .hero-actions {
   padding: 16px 0 24px;
-}
-
-.hero-actions {
   display: flex;
   align-items: center;
   gap: 16px;
-}
-
-.artist-hero .album-cover {
-  border-radius: 50%;
 }
 
 .btn-play-big {
@@ -573,9 +552,7 @@ a:hover {
 }
 
 .btn-fav-big.is-fav {
-  color: var(--danger);
   border-color: var(--danger);
-  animation: heart-animation 0.35s var(--ease);
 }
 
 /* tracklist */
@@ -651,12 +628,7 @@ a:hover {
   color: var(--text-primary);
 }
 
-.track-fav.is-fav {
-  color: var(--danger);
-  animation: heart-animation 0.35s var(--ease);
-}
-
-/*ricerca*/
+/* ricerca */
 
 .search-box {
   margin-block: 8px 16px;
@@ -839,75 +811,20 @@ a:hover {
   color: white;
 }
 
-/* responsive*/
+/* preferiti */
+
+.card-fav.is-fav,
+.track-fav.is-fav,
+.btn-fav-big.is-fav,
+.track-row .is-fav,
+.sidebar-list .is-fav {
+  color: var(--danger);
+  animation: heart-animation 0.35s var(--ease);
+}
+
+/* responsive */
 
 @media (max-width: 800px) {
-  .app {
-    grid-template-columns: 80px 1fr;
-  }
-
-  .brand-text,
-  .sidebar-section-title,
-  .sidebar-list,
-  .sidebar-nav a span:not(.ico) {
-    display: none;
-  }
-
-  .sidebar-nav a {
-    justify-content: center;
-    padding: 10px 0;
-  }
-
-  .album-hero,
-  .artist-hero {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .album-cover {
-    width: 160px;
-    height: 160px;
-  }
-
-  .sidebar-list {
-    display: none !important;
-  }
-}
-
-@media (max-width: 540px) {
-  .app {
-    grid-template-columns: 0 1fr;
-  }
-
-  .sidebar {
-    display: none;
-  }
-
-  .player {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .player-right {
-    display: none;
-  }
-
-  .grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  }
-
-  .topbar-search {
-    display: block;
-    flex: 1;
-    margin-right: 16px;
-  }
-
-  .search-box {
-    display: none;
-  }
-}
-
-@media (max-width: 768px) {
 
   .app {
     grid-template-columns: minmax(0, 1fr);
@@ -934,7 +851,10 @@ a:hover {
     flex-shrink: 0;
   }
 
-  .sidebar .brand-text {
+  .brand-text,
+  .sidebar-section-title,
+  .sidebar-list,
+  .sidebar-nav a span:not(.ico) {
     display: none;
   }
 
@@ -948,12 +868,7 @@ a:hover {
   }
 
   .sidebar-nav a {
-    width: auto;
     flex-shrink: 0;
-  }
-
-  .sidebar-nav a span:not(.ico) {
-    display: none;
   }
 
   .sidebar-nav form {
@@ -963,26 +878,43 @@ a:hover {
   }
 
   .sidebar-nav .search-input {
-    display: block;
-    width: 100%;
     min-width: 0;
     padding: 10px 16px;
   }
 
-  .sidebar-section-title,
-  .sidebar-list {
-    display: none;
+  .main {
+    padding: 16px;
   }
 
-  .main {
-    min-width: 0;
-    min-height: 0;
-    padding: 16px;
-    overflow-y: auto;
+  .album-hero,
+  .artist-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .album-cover {
+    width: 160px;
+    height: 160px;
   }
 }
 
-/*accessibilità*/
+@media (max-width: 540px) {
+
+  .player {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .player-right {
+    display: none;
+  }
+
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}
+
+/* accessibilità */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -992,19 +924,4 @@ a:hover {
     animation: none !important;
     transition: none !important;
   }
-}
-
-.sidebar-nav a,
-.sidebar-nav a:hover,
-.sidebar-nav a.active,
-.sidebar-nav a:active {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    text-decoration: none;
-    transform: none;
-}
-
-.sidebar-nav a:hover {
-    color: var(--success);
 }
