@@ -28,19 +28,6 @@ function MusicPlayer() {
     }, [currentTrack]);
 
     useEffect(() => {
-        if (!audioRef.current || !currentTrack?.previewUrl) return;
-
-        if (isPlaying) {
-            audioRef.current.play().catch((error) => {
-                console.error("Errore durante la riproduzione:", error);
-                dispatch(setIsPlaying(false));
-            });
-        } else {
-            audioRef.current.pause();
-        }
-    }, [isPlaying, currentTrack]);
-
-    useEffect(() => {
         if (!audioRef.current) return;
 
         audioRef.current.volume = volume;
