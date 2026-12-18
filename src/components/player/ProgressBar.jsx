@@ -16,7 +16,8 @@ function ProgressBar({ currentTime, duration, onSeek }) {
 
         const rect = e.currentTarget.getBoundingClientRect();
         const clickX = e.clientX - rect.left;
-        const percent = clickX / rect.width;
+        const percent = Math.max(0, Math.min(1, clickX / rect.width));
+        
         const newTime = percent * duration;
         onSeek(newTime);
     };

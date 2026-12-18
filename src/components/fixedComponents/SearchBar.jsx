@@ -1,27 +1,39 @@
 import { Form } from "react-bootstrap";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 
 function SearchBar() {
 
-    // TODO: creare uno stato query con useState
+    const [query, setQuery] = useState("");
 
-    // TODO: inizializzare useNavigate
+    const navigate = useNavigate();
 
-    // TODO: creare una funzione handleSubmit
+    const handleSubmit = (e) => {
+        e.preventDefault();
 
-    // TODO: impedire il refresh della pagina
+        if (!query.trim()) return;
 
-    // TODO: navigare verso /search?q=valore
+        navigate(`/search?q=${query.trim()}`);
+    };
 
-    // EXTRA: implementare il debounce di 400ms
+    useEffect(() => {
+        if (!query.trim()) return;
+
+        const timer = setTimeout(() => {
+            navigate(`/search?q=${query.trim()}`);
+        }, 400);
+
+        return () => clearTimeout(timer);
+    }, [query, navigate]);
 
     return (
-        <Form>
+        <Form onSubmit={handleSubmit}>
             <Form.Control
                 type="search"
                 placeholder="Cerca..."
                 className="search-input"
-                // TODO: collegare value allo stato query
-                // TODO: aggiornare query con onChange
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
             />
         </Form>
     );

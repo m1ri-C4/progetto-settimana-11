@@ -1,54 +1,70 @@
+import { useSearchParams } from "react-router";
+import { useDispatch, useSelector } from "react-redux";
+import { useEffect } from "react";
+import { Spinner, Alert } from "react-bootstrap";
+import { fetchSearchMusic } from "../data/api";
+import TrackCard from "../components/music/TrackCard";
+import AlbumCard from "../components/music/AlbumCard";
+import ArtistCard from "../components/music/ArtistCard";
+
 function Search() {
 
-    // TODO: recuperare query dall'URL con useSearchParams
+    const [searchParams] = useSearchParams();
+    const query = searchParams.get("q");
 
-    // TODO: creare uno stato per i brani
+    const dispatch = useDispatch();
 
-    // TODO: creare uno stato per gli album
+    const { searchResults, isSearchLoading, searchError } = useSelector((state) => state.music);
 
-    // TODO: creare uno stato per gli artisti
+    const { tracks, albums, artists } = searchResults;
 
-    // TODO: creare isLoading e fetchError
+    useEffect(() => {
+        if (!query) return;
 
-    // TODO: utilizzare useEffect al cambiamento della query
+        const promise = dispatch(fetchSearchMusic(query));
 
-    // TODO: effettuare le tre fetch con Promise.all
-
-    // TODO: gestire eventuali errori
+        return () => promise.abort();
+    }, [query, dispatch]);
 
     return (
         <section className="search">
+            <h1>Risultati per "{query}"</h1>
 
-            <h1>Risultati della ricerca</h1>
+            {isSearchLoading && <Spinner animation="border" role="status" />}
 
-            {/* TODO: visualizzare uno Spinner durante il caricamento */}
-
-            {/* TODO: visualizzare un Alert in caso di errore */}
+            {searchError && <Alert variant="danger">{searchError}</Alert>}
 
             <section className="row">
                 <h2>Brani</h2>
-
                 <div className="grid">
-                    {/* TODO: map dei brani con TrackCard */}
+                    {tracks?.map((track, index) => (
+                        <TrackCard
+                            key={track.trackId}
+                            track={track}
+                            tracks={tracks}
+                            index={index}
+                        />
+                    ))}
                 </div>
             </section>
 
             <section className="row">
                 <h2>Album</h2>
-
                 <div className="grid">
-                    {/* TODO: map degli album con AlbumCard */}
+                    {albums?.map((album) => (
+                        <AlbumCard key={album.collectionId} album={album} />
+                    ))}
                 </div>
             </section>
 
             <section className="row">
                 <h2>Artisti</h2>
-
                 <div className="grid">
-                    {/* TODO: map degli artisti con ArtistCard */}
+                    {artists?.map((artist) => (
+                        <ArtistCard key={artist.artistId} artist={artist} />
+                    ))}
                 </div>
             </section>
-
         </section>
     );
 }

@@ -1,28 +1,51 @@
 import { FaVolumeUp, FaVolumeMute } from "react-icons/fa";
+import { useDispatch, useSelector } from "react-redux";
+import { setVolume, toggleMute } from "../../redux/slices/playerSlice";
 
 function VolumeControl() {
 
-    // TODO: recuperare volume e isMuted con useSelector
+    const { volume, isMuted } = useSelector(state => state.player);
 
-    // TODO: inizializzare useDispatch
+    const dispatch = useDispatch();
 
-    // TODO: creare una funzione per modificare il volume
+    const volumePercent = isMuted ? 0 : volume * 100;
 
-    // TODO: creare una funzione per attivare/disattivare il muto
+    const handleVolumeClick = (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+
+        if (!rect.width) return;
+
+        const clickX = e.clientX - rect.left;
+        const percent = Math.max(0, Math.min(1, clickX / rect.width));
+
+        dispatch(setVolume(percent));
+    };
+
+    const handleMute = () => {
+        if (isMuted || volume === 0) {
+            dispatch(setVolume(0.5));
+        } else {
+            dispatch(toggleMute());
+        }
+    };
 
     return (
         <>
 
-            <button className="btn-ctrl" aria-label="Volume">
-                {/* TODO: alternare le icone in base a isMuted */}
-                <FaVolumeUp />
+            <button
+                className="btn-ctrl"
+                aria-label="Volume"
+                onClick={handleMute}
+            >
+                {isMuted || volume === 0 ? <FaVolumeMute /> : <FaVolumeUp />}
             </button>
 
-            <div className="volume-bar">
+            <div className="volume-bar" onClick={handleVolumeClick}>
 
-                <div className="volume-fill">
-                    {/* TODO: larghezza dinamica del volume */}
-                </div>
+                <div
+                    className="volume-fill"
+                    style={{ width: `${volumePercent}%` }}
+                />
 
             </div>
 

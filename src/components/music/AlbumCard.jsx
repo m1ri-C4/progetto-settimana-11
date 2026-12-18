@@ -1,26 +1,27 @@
+import { useNavigate } from "react-router";
+
 function AlbumCard({ album }) {
 
-    // TODO: inizializzare useNavigate
+    const navigate = useNavigate();
 
-    // TODO: navigare verso /album/albumId al click
+    const handleClick = () => {
+        navigate(`/album/${album.collectionId}`);
+    };
 
     return (
-        <div className="card">
-
+        <div className="card" onClick={handleClick}>
             <div className="card-image-wrap">
-                {/* TODO: copertina dell'album */}
+                <img
+                    src={album.artworkUrl100}
+                    alt={album.collectionName}
+                    className="card-image"
+                />
             </div>
 
-            <p className="card-title text-truncate">
-                {/* TODO: titolo dell'album */}
-            </p>
+            <p className="card-title text-truncate">{album.collectionName}</p>
 
-            <p className="card-sub text-truncate">
-                {/* TODO: nome dell'artista */}
-            </p>
-
+            <p className="card-sub text-truncate">{album.artistName}</p>
         </div>
     );
 }
-
 export default AlbumCard;
